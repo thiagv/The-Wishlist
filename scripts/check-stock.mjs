@@ -75,12 +75,14 @@ async function sendAlert(item, url, price) {
   }
 
   const client = twilio(apiKey, apiSecret, { accountSid });
+  const detailText = `${priceText} — ${url}`;
   await client.messages.create({
     contentSid,
     contentVariables: JSON.stringify({
       1: title,
-      2: priceText,
+      2: detailText,
       3: url,
+      4: url,
     }),
     from,
     to,
