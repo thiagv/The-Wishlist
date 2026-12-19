@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { WishlistItem } from '../types';
 import { fetchLinkMetadata, metaFetchConfigured } from '../lib/metadata';
 import { inferSource, newId, nowIso } from '../lib/schema';
@@ -14,6 +14,16 @@ interface FormState {
   status: 'wishlist' | 'owned';
   stock_url: string;
   stock_enabled: boolean;
+}
+
+function useEscapeToClose(onClose: () => void) {
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
 }
 
 function fromItem(item?: WishlistItem | null): FormState {
@@ -149,7 +159,27 @@ export function AddWishPanel({ onAdd, configured }: { onAdd: (item: WishlistItem
   );
 }
 
+export function AddWishModal({ onAdd, onClose, configured }: { onAdd: (item: WishlistItem) => Promise<void>; onClose: () => void; configured: boolean }) {
+  useEscapeToClose(onClose);
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-wish-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal">
+        <div className="modal-head">
+          <div>
+            <p className="modal-kicker">A New Desire</p>
+            <h3 id="add-wish-title">Add to the catalogue</h3>
+          </div>
+          <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
+        </div>
+        <AddWishPanel configured={configured} onAdd={async (item) => { await onAdd(item); onClose(); }} />
+      </div>
+    </div>
+  );
+}
+
 export function EditItemModal({ item, onSave, onClose }: { item: WishlistItem; onSave: (item: WishlistItem) => Promise<void>; onClose: () => void }) {
+  useEscapeToClose(onClose);
   const [form, setForm] = useState<FormState>(fromItem(item));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error' | ''; text: string }>({ kind: '', text: '' });
@@ -166,12 +196,12 @@ export function EditItemModal({ item, onSave, onClose }: { item: WishlistItem; o
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit entry" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-entry-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal">
         <div className="modal-head">
           <div>
             <p className="modal-kicker">Amend the record</p>
-            <h3>Edit entry</h3>
+            <h3 id="edit-entry-title">Edit entry</h3>
           </div>
           <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
         </div>
@@ -225,7 +255,9 @@ function Fields({ form, set, idPrefix }: { form: FormState; set: <K extends keyo
           <label>Photo preview</label>
           <img className="preview-thumb" src={form.image} alt="Preview" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
         </div>
-      ) : <div />}
+      ) : (
+        <div className="field preview-slot"><span>No photo yet</span></div>
+      )}
       <div className="field">
         <label htmlFor={`${idPrefix}-status`}>Place in</label>
         <select id={`${idPrefix}-status`} value={form.status} onChange={(e) => set('status', e.target.value as 'wishlist' | 'owned')}>

@@ -35,7 +35,7 @@ export function AcquiredPage() {
       <section className="section-block">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Chapter III</p>
+            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter III</p>
             <h2 className="section-title">Acquired</h2>
             <p className="section-sub">Pieces that have found their place in the collection.</p>
           </div>
@@ -63,7 +63,7 @@ export function AcquiredPage() {
         </div>
 
         {loading ? (
-          <div className="empty-state"><p className="empty-hint">Opening the ledger&hellip;</p></div>
+          <div className="empty-state compact"><p className="empty-hint">Opening the ledger&hellip;</p></div>
         ) : owned.length === 0 ? (
           <div className="empty-state">
             <span className="empty-roman">N&ordm; III</span>
@@ -71,7 +71,7 @@ export function AcquiredPage() {
             <p className="empty-hint">When a wish becomes yours, mark it as acquired and it will be kept here.</p>
           </div>
         ) : visible.length === 0 ? (
-          <div className="empty-state"><p>No pieces match this search.</p></div>
+          <div className="empty-state compact"><p>No pieces match this search.</p></div>
         ) : (
           <div className="catalog-grid">
             {visible.map((item) => (

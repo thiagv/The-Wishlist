@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLedger } from '../lib/ledger';
 import { amountNeeded, partitionWishlist } from '../lib/affordability';
 import { ProductCard } from '../components/ProductCard';
-import { AddWishPanel, EditItemModal } from '../components/ItemEditor';
+import { AddWishModal, EditItemModal } from '../components/ItemEditor';
 import type { WishlistItem } from '../types';
 
 type Filter = 'all' | 'affordable' | 'awaiting' | 'noprice' | 'available';
@@ -40,10 +40,6 @@ export function CataloguePage() {
     return list;
   }, [wishlist, query, filter, sort, balance]);
 
-  const showSplit = filter === 'all' && !query.trim() && (sort === 'recent' || sort === 'closest');
-  const visibleAffordable = useMemo(() => visible.filter((i) => i.price_inr !== null && i.price_inr <= balance), [visible, balance]);
-  const visibleAwaiting = useMemo(() => visible.filter((i) => !(i.price_inr !== null && i.price_inr <= balance)), [visible, balance]);
-
   async function handleDelete(id: string) {
     const item = items.find((i) => i.id === id);
     if (!confirm(`Remove "${item?.title ?? 'this item'}" from your wishlist?`)) return;
@@ -68,22 +64,9 @@ export function CataloguePage() {
             </div>
             <div className="section-head-action">
               <span className="section-aside">{wishlist.length} {wishlist.length === 1 ? 'piece' : 'pieces'}</span>
-              <button className="btn btn-primary" onClick={() => { const next = !showAdd; setShowAdd(next); if (next) setTimeout(() => document.getElementById('add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }}>
-                {showAdd ? 'Close' : 'Add a wish'}
-              </button>
+              <button className="btn btn-primary" onClick={() => setShowAdd(true)}>Add a wish</button>
             </div>
           </div>
-
-          {showAdd && (
-            <div id="add-panel" className="add-panel-wrap">
-              <div className="add-panel-head">
-                <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>A New Desire</p>
-                <h3 className="add-panel-title">Add to the catalogue</h3>
-              </div>
-              <AddWishPanel onAdd={async (item) => { await addItem(item); notify('ok', 'Added to your wishlist.'); setShowAdd(false); }} configured={configured} />
-            </div>
-          )}
-
 
           <div className="toolbar">
             <div className="toolbar-search">
@@ -113,51 +96,18 @@ export function CataloguePage() {
           </div>
 
           {loading ? (
-            <div className="empty-state"><p className="empty-hint">Opening the ledger&hellip;</p></div>
+            <div className="empty-state compact"><p className="empty-hint">Opening the ledger&hellip;</p></div>
           ) : wishlist.length === 0 ? (
             <div className="empty-state">
               <span className="empty-roman">No. I</span>
               <p>Your catalogue is empty.</p>
               <p className="empty-hint">Add the first piece you desire.</p>
-              <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => setShowAdd(true)}>Add a wish</button>
+              <button className="btn btn-primary" onClick={() => setShowAdd(true)}>Add a wish</button>
             </div>
           ) : visible.length === 0 ? (
-            <div className="empty-state">
+            <div className="empty-state compact">
               <p>No pieces match this view.</p>
               <p className="empty-hint">Try another search or filter.</p>
-            </div>
-          ) : showSplit ? (
-            <div className="catalog-split">
-              <div className="catalog-group">
-                <div className="catalog-grid">
-                  {visibleAffordable.map((item, idx) => (
-                    <ProductCard key={item.id} item={item} balance={balance} index={idx + 1}
-                      onEdit={setEditing} onDelete={handleDelete} onToggleOwned={handleToggle} />
-                  ))}
-                </div>
-              </div>
-              <div className="catalog-group">
-                <div className="group-head">
-                  <div className="group-head-left">
-                    <span className="group-roman" aria-hidden="true">II</span>
-                    <div>
-                      <h3 className="group-title">Still awaiting</h3>
-                      <p className="group-sub">Worth the patience. Held in quiet anticipation.</p>
-                    </div>
-                  </div>
-                  <span className="group-count">{visibleAwaiting.length}</span>
-                </div>
-                {visibleAwaiting.length === 0 ? (
-                  <p className="group-empty">Nothing awaits &mdash; every priced piece is within reach.</p>
-                ) : (
-                  <div className="catalog-grid">
-                    {visibleAwaiting.map((item, idx) => (
-                      <ProductCard key={item.id} item={item} balance={balance} index={idx + 1}
-                        onEdit={setEditing} onDelete={handleDelete} onToggleOwned={handleToggle} />
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           ) : (
             <div className="catalog-grid">
@@ -169,6 +119,12 @@ export function CataloguePage() {
           )}
         </div>
       </section>
+
+      {showAdd && (
+        <AddWishModal configured={configured}
+          onAdd={async (item) => { await addItem(item); notify('ok', 'Added to your wishlist.'); }}
+          onClose={() => setShowAdd(false)} />
+      )}
 
       {editing && (
         <EditItemModal item={editing}

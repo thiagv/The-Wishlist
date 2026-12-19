@@ -33,7 +33,7 @@ export function TreasuryPage() {
       <section className="section-block">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Chapter I</p>
+            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter I</p>
             <h2 className="section-title">The Treasury</h2>
             <p className="section-sub">The quiet sum set aside for the right piece.</p>
           </div>
@@ -62,7 +62,7 @@ export function TreasuryPage() {
       <section className="section-block">
         <div className="section-head section-head-small section-head-row">
           <div>
-            <p className="eyebrow">Chapter II</p>
+            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter II</p>
             <h3 className="section-title small">Ledger of deposits</h3>
             <p className="section-sub">Every addition, entered by hand and kept in time.</p>
           </div>
