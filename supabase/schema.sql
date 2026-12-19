@@ -58,6 +58,7 @@ create index if not exists items_stock_enabled_idx on public.items (stock_enable
 create index if not exists balance_created_idx on public.balance_entries (created_at desc);
 
 -- 5) Grants (needed so the anon/publishable key can read & write)
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 grant all on table public.items to anon, authenticated;
+grant select, update on table public.items to service_role;
 grant all on table public.balance_entries to anon, authenticated;
