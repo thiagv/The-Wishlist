@@ -33,24 +33,15 @@ export function AcquiredPage() {
   return (
     <div className="page-acquired">
       <section className="section-block">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter III</p>
+        <div className="section-head section-head-row">
+          <div className="section-intro">
+            <p className="eyebrow">Chapter III</p>
             <h2 className="section-title">Acquired</h2>
             <p className="section-sub">Pieces that have found their place in the collection.</p>
           </div>
-        </div>
-
-        <div className="summary-strip compact">
-          <div className="summary-card">
-            <p className="summary-label">Pieces acquired</p>
-            <p className="summary-value">{owned.length}</p>
-            <p className="summary-note">in your collection</p>
-          </div>
-          <div className="summary-card">
-            <p className="summary-label">Collection value</p>
-            <p className="summary-value">{formatINR(totalValue)}</p>
-            <p className="summary-note">of recorded pieces</p>
+          <div className="section-meta-inline">
+            <span>{owned.length} acquired</span>
+            <span>{formatINR(totalValue)}</span>
           </div>
         </div>
 

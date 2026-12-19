@@ -16,35 +16,32 @@ export function Layout() {
   return (
     <div className="site">
       <header className={`site-header ${isHome ? 'is-home' : ''}`}>
-        <div className="utility-bar">
-          <div className="page-wrap utility-bar-inner">
-            <p className="utility-left">Personal Horological Ledger</p>
-            <p className="utility-right">Treasury <span className="utility-value">{formatINR(balance)}</span></p>
+        <div className="page-wrap header-grid">
+          <div className="brand-block">
+            <NavLink to="/" className="brand-lockup" aria-label="The Wishlist home">
+              <LiveWatch size={58} className="brand-watch" />
+              <div className="brand-copy">
+                <span className="brand-wordmark">The Wishlist</span>
+                <span className="brand-tagline">A private horological ledger</span>
+              </div>
+            </NavLink>
+            <p className="brand-note">Pieces studied, desired, and kept in time.</p>
           </div>
-        </div>
 
-        <div className="page-wrap header-main">
-          <span className="header-ornament" aria-hidden="true" />
-          <NavLink to="/" className="brand-lockup" aria-label="The Wishlist home">
-            <LiveWatch size={76} className="brand-watch" />
-            <span className="brand-wordmark">The Wishlist</span>
-          </NavLink>
-          <span className="header-ornament" aria-hidden="true" />
-          <p className="brand-tagline">A private horological ledger</p>
-        </div>
-
-        <div className="nav-wrap">
-          <nav className="main-nav page-wrap" aria-label="Primary">
-            <NavLink to="/" end className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-              Catalogue <span className="nav-count">{affordable.length + awaiting.length}</span>
-            </NavLink>
-            <NavLink to="/treasury" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-              Treasury <span className="nav-count">{formatINR(balance)}</span>
-            </NavLink>
-            <NavLink to="/acquired" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
-              Acquired <span className="nav-count">{owned.length}</span>
-            </NavLink>
-          </nav>
+          <div className="header-side">
+            <p className="utility-right">Treasury <span className="utility-value">{formatINR(balance)}</span></p>
+            <nav className="main-nav" aria-label="Primary">
+              <NavLink to="/" end className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
+                Catalogue <span className="nav-count">{affordable.length + awaiting.length}</span>
+              </NavLink>
+              <NavLink to="/treasury" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
+                Treasury
+              </NavLink>
+              <NavLink to="/acquired" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
+                Acquired <span className="nav-count">{owned.length}</span>
+              </NavLink>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -69,10 +66,7 @@ export function Layout() {
 
       <footer className="footer">
         <div className="page-wrap footer-inner">
-          <LiveWatch size={42} className="footer-watch" />
           <p className="footer-brand">The Wishlist</p>
-          <p className="footer-tag">For the pieces worth waiting for.</p>
-          <div className="footer-rule" aria-hidden="true"><span /></div>
           <p className="footer-small">Catalogue &middot; Treasury &middot; Acquired</p>
         </div>
       </footer>

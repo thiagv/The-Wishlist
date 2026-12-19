@@ -20,86 +20,60 @@ export function ProductCard({ item, balance, index, onEdit, onDelete, onToggleOw
 
   return (
     <article className={`card ${isOwned ? 'is-owned' : ''}`}>
-      <div className="card-frame">
-        <div className="card-image-wrap">
-          {item.image_url ? (
-            <img
-              className="card-image"
-              src={item.image_url}
-              alt={item.title}
-              loading="lazy"
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; (e.currentTarget.nextElementSibling as HTMLElement | null)?.style && ((e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex'); }}
-            />
-          ) : null}
-          <div className="card-no-image" aria-hidden="true" style={{ display: item.image_url ? 'none' : 'flex' }}>
-            <span className="no-image-crest">W</span>
-            <span className="no-image-rule" />
-            <span className="no-image-roman">{roman}</span>
-            <span className="no-image-sub">Private collection</span>
-          </div>
+      <div className="card-image-wrap">
+        {item.image_url ? (
+          <img
+            className="card-image"
+            src={item.image_url}
+            alt={item.title}
+            loading="lazy"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; (e.currentTarget.nextElementSibling as HTMLElement | null)?.style && ((e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex'); }}
+          />
+        ) : null}
+        <div className="card-no-image" aria-hidden="true" style={{ display: item.image_url ? 'none' : 'flex' }}>
+          <span className="no-image-roman">{roman}</span>
+          <span className="no-image-sub">No image</span>
         </div>
+        {item.stock_enabled ? (
+          <span className={`stock-corner ${stockClass(item.availability)}`}>{stockLabel(item.availability)}</span>
+        ) : null}
       </div>
       <div className="card-body">
         <div className="card-topline">
-          <span className="card-source">{item.source || (item.url ? hostOf(item.url) : 'Personal Keepsake')}</span>
+          <span className="card-source">{item.source || (item.url ? hostOf(item.url) : 'Personal keepsake')}</span>
           {typeof index === 'number' ? <span className="card-index">No. {roman}</span> : (item.created_at ? <span className="card-date">{formatShortDate(item.created_at)}</span> : null)}
         </div>
         <h3 className="card-title">
-          {item.url ? (
-            <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a>
-          ) : (
-            item.title
-          )}
+          {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{item.title}</a> : item.title}
         </h3>
-        {item.price_inr !== null ? (
-          <p className="card-price">{formatINR(item.price_inr)}</p>
-        ) : (
-          <p className="card-price muted">Price not set</p>
-        )}
-        {item.stock_enabled ? (
-          <div className="stock-line">
-            <span className={`stock-badge ${stockClass(item.availability)}`}>{stockLabel(item.availability)}</span>
-            {item.live_price_inr !== null ? <span className="stock-price">Official {formatINR(item.live_price_inr)}</span> : null}
-            {item.availability_checked_at ? <span className="stock-time">Checked {relativeTime(item.availability_checked_at)}</span> : null}
-            {item.availability === 'error' && item.availability_error ? <span className="stock-time" title={item.availability_error}>Check issue</span> : null}
-          </div>
+        <p className={`card-price ${item.price_inr === null ? 'muted' : ''}`}>{item.price_inr !== null ? formatINR(item.price_inr) : 'Price not set'}</p>
+
+        {item.stock_enabled && item.availability_checked_at ? (
+          <p className="stock-time">Checked {relativeTime(item.availability_checked_at)}</p>
         ) : null}
+
         {item.notes ? <p className="card-note">{item.notes}</p> : null}
 
-        {isOwned ? (
-          <div className="card-status">
-            <span className="owned-stamp">Acquired</span>
-            {item.owned_at ? <span className="owned-date"> &middot; {formatShortDate(item.owned_at)}</span> : null}
-          </div>
-        ) : (
-          <div className="card-status">
-            {item.price_inr === null ? (
-              <p className="status-noprice">Set a price to see what remains.</p>
-            ) : affordable ? (
-              <p className="status-affordable">Within your means &mdash; this one may be yours.</p>
-            ) : (
-              <>
-                <p className="status-awaiting">
-                  You need <span className="need">{formatINR(need)}</span> more to buy this.
-                </p>
-                <div className="progress-track" aria-label={`Savings progress ${Math.round(prog)} percent`}>
-                  <div className="progress-fill" style={{ width: `${prog}%` }} />
-                </div>
-                <p className="progress-caption">{Math.round(prog)}% gathered</p>
-              </>
-            )}
-          </div>
-        )}
+        <div className="card-status">
+          {isOwned ? (
+            <p className="status-owned"><span className="owned-stamp">Acquired</span>{item.owned_at ? <span className="owned-date"> {formatShortDate(item.owned_at)}</span> : null}</p>
+          ) : item.price_inr === null ? (
+            <p className="status-noprice">Set a price to see what remains.</p>
+          ) : affordable ? (
+            <p className="status-affordable">Within reach.</p>
+          ) : (
+            <>
+              <p className="status-awaiting"><span className="need">{formatINR(need)}</span> more to gather</p>
+              <div className="progress-track" aria-label={`Savings progress ${Math.round(prog)} percent`}><div className="progress-fill" style={{ width: `${prog}%` }} /></div>
+            </>
+          )}
+        </div>
       </div>
       <div className="card-actions">
-        <button className="text-btn acquired" onClick={() => onToggleOwned(item)}>
-          {isOwned ? 'Return to wishlist' : 'Mark as acquired'}
-        </button>
+        <button className="text-btn acquired" onClick={() => onToggleOwned(item)}>{isOwned ? 'Return to wishlist' : 'Mark as acquired'}</button>
         <button className="text-btn" onClick={() => onEdit(item)}>Edit</button>
         <button className="text-btn danger" onClick={() => onDelete(item.id)}>Remove</button>
-        {item.url ? (
-          <a className="card-link-out" href={item.url} target="_blank" rel="noreferrer">View &rarr;</a>
-        ) : null}
+        {item.url ? <a className="card-link-out" href={item.url} target="_blank" rel="noreferrer">View</a> : null}
       </div>
     </article>
   );

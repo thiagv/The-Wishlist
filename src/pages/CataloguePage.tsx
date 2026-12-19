@@ -5,7 +5,7 @@ import { ProductCard } from '../components/ProductCard';
 import { AddWishModal, EditItemModal } from '../components/ItemEditor';
 import type { WishlistItem } from '../types';
 
-type Filter = 'all' | 'affordable' | 'awaiting' | 'noprice' | 'available';
+type Filter = 'all' | 'available' | 'soldout';
 type Sort = 'recent' | 'price-asc' | 'price-desc' | 'closest';
 
 export function CataloguePage() {
@@ -25,10 +25,8 @@ export function CataloguePage() {
         const hay = `${i.title} ${i.source} ${i.notes} ${i.url}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (filter === 'affordable') return i.price_inr !== null && i.price_inr <= balance;
-      if (filter === 'awaiting') return i.price_inr !== null && i.price_inr > balance;
-      if (filter === 'noprice') return i.price_inr === null;
       if (filter === 'available') return i.stock_enabled && i.availability === 'in_stock';
+      if (filter === 'soldout') return i.stock_enabled && i.availability === 'out_of_stock';
       return true;
     });
     list = [...list].sort((a, b) => {
@@ -57,14 +55,14 @@ export function CataloguePage() {
       <section aria-labelledby="catalogue-heading" className="section-block catalogue-section" id="catalogue">
         <div className="page-wrap">
           <div className="section-head section-head-row">
-            <div>
-              <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>The Selection</p>
+            <div className="section-intro">
+              <p className="eyebrow">The Selection</p>
               <h2 className="section-title" id="catalogue-heading">The Catalogue</h2>
               <p className="section-sub">A private register of pieces studied, desired, and patiently awaited.</p>
             </div>
             <div className="section-head-action">
               <span className="section-aside">{wishlist.length} {wishlist.length === 1 ? 'piece' : 'pieces'}</span>
-              <button className="btn btn-primary" onClick={() => setShowAdd(true)}>Add a wish</button>
+              <button className="text-btn add-trigger" onClick={() => setShowAdd(true)}>+ Add a wish</button>
             </div>
           </div>
 
@@ -77,10 +75,8 @@ export function CataloguePage() {
               <label className="toolbar-label" htmlFor="filter">Show</label>
               <select id="filter" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
                 <option value="all">All wishes</option>
-                <option value="affordable">Within reach</option>
-                <option value="awaiting">Still awaiting</option>
-                <option value="noprice">No price set</option>
                 <option value="available">Available now</option>
+                <option value="soldout">Sold out</option>
               </select>
             </div>
             <div className="toolbar-group">

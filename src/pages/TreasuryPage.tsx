@@ -31,15 +31,15 @@ export function TreasuryPage() {
   return (
     <div className="page-treasury">
       <section className="section-block">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter I</p>
+        <div className="section-head section-head-row">
+          <div className="section-intro">
+            <p className="eyebrow">Chapter I</p>
             <h2 className="section-title">The Treasury</h2>
             <p className="section-sub">The quiet sum set aside for the right piece.</p>
           </div>
         </div>
 
-        <div className="treasury-hero panel">
+        <div className="treasury-hero">
           <div className="treasury-balance">
             <p className="treasury-label">Current balance</p>
             <p className="treasury-amount">{formatINR(balance)}</p>
@@ -54,15 +54,15 @@ export function TreasuryPage() {
               <label htmlFor="fund-note">Note (optional)</label>
               <input id="fund-note" type="text" placeholder="e.g. saved this month" value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
-            <button type="submit" className="btn btn-primary" disabled={saving || !configured}>{saving ? 'Saving…' : 'Add to treasury'}</button>
+            <button type="submit" className="text-btn add-trigger" disabled={saving || !configured}>{saving ? 'Saving…' : '+ Add to treasury'}</button>
           </form>
         </div>
       </section>
 
       <section className="section-block">
-        <div className="section-head section-head-small section-head-row">
-          <div>
-            <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true"></span>Chapter II</p>
+        <div className="section-head section-head-row">
+          <div className="section-intro">
+            <p className="eyebrow">Chapter II</p>
             <h3 className="section-title small">Ledger of deposits</h3>
             <p className="section-sub">Every addition, entered by hand and kept in time.</p>
           </div>
