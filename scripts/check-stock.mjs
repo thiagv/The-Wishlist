@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js';
-import twilio from 'twilio';
 import { checkStockPage } from './stock-adapters.mjs';
 
 const dryRun = process.env.DRY_RUN === 'true';
@@ -28,17 +27,6 @@ function formatINR(amount) {
   return `₹${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 })}`;
 }
 
-function whatsappNumber(value, fallbackPrefix) {
-  if (!value) return '';
-  return value.startsWith('whatsapp:') ? value : `whatsapp:${fallbackPrefix}${value}`;
-}
-
-function normalizeRecipient(value) {
-  if (!value) return '';
-  const digits = value.replace(/^whatsapp:/, '').replace(/[^\d+]/g, '');
-  return digits.startsWith('+') ? `whatsapp:${digits}` : `whatsapp:+${digits}`;
-}
-
 async function loadItems() {
   const { data, error } = await supabase
     .from('items')
@@ -63,30 +51,23 @@ async function sendAlert(item, url, price) {
     return;
   }
 
-  const accountSid = process.env.TWILIO_ACCOUNT_SID;
-  const apiKey = process.env.TWILIO_API_KEY;
-  const apiSecret = process.env.TWILIO_API_SECRET;
-  const contentSid = process.env.TWILIO_CONTENT_SID;
-  const from = whatsappNumber(process.env.TWILIO_WHATSAPP_FROM, '+');
-  const to = normalizeRecipient(process.env.WHATSAPP_TO);
-
-  if (!accountSid || !apiKey || !apiSecret || !contentSid || !from || !to) {
-    throw new Error('Missing Twilio WhatsApp secrets');
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) {
+    throw new Error('Missing Telegram secrets');
   }
 
-  const client = twilio(apiKey, apiSecret, { accountSid });
-  const detailText = `${priceText} — ${url}`;
-  await client.messages.create({
-    contentSid,
-    contentVariables: JSON.stringify({
-      1: title,
-      2: detailText,
-      3: url,
-      4: url,
-    }),
-    from,
-    to,
+  const text = `AVAILABLE NOW: ${title}\n${priceText}\n${url}`;
+  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text }),
   });
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Telegram send failed: ${response.status} ${detail.slice(0, 300)}`);
+  }
 }
 
 function delay(ms) {
