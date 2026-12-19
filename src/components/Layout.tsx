@@ -68,6 +68,7 @@ export function Layout() {
         <div className="page-wrap footer-inner">
           <p className="footer-brand">The Wishlist</p>
           <p className="footer-small">Catalogue &middot; Treasury &middot; Acquired</p>
+          <p className="footer-credit">Created by Vairavan Thiagarajan</p>
         </div>
       </footer>
     </div>
