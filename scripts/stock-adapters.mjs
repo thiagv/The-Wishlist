@@ -19,23 +19,31 @@ export function normalizeUrl(value) {
 export async function checkStockPage(rawUrl) {
   const url = normalizeUrl(rawUrl);
   if (!url) return { availability: 'error', price: null, detail: 'No valid product URL' };
+  const productJsonUrl = shopifyJsonUrl(url);
   try {
+    if (productJsonUrl) {
+      try {
+        const shopify = parseShopify(await getText(productJsonUrl));
+        if (shopify.availability !== 'unknown') return shopify;
+      } catch {}
+    }
+    return continueWithHtml();
+  } catch (err) {
+    return { availability: 'error', price: null, detail: err instanceof Error ? err.message : 'Fetch failed' };
+  }
+
+  async function continueWithHtml() {
     const html = await getText(url);
-    let result = parseStockHtml(html, url);
-    if (result.availability === 'unknown') {
-      const productJsonUrl = shopifyJsonUrl(url);
-      if (productJsonUrl) {
-        try {
-          const shopify = parseShopify(await getText(productJsonUrl));
-          if (shopify.availability !== 'unknown') result = shopify;
-        } catch (err) {
-          if (!result.detail) result.detail = err instanceof Error ? err.message : 'Product data unavailable';
-        }
+    const result = parseStockHtml(html, url);
+    if (result.availability === 'unknown' && productJsonUrl) {
+      try {
+        const shopify = parseShopify(await getText(productJsonUrl));
+        if (shopify.availability !== 'unknown') return shopify;
+      } catch (err) {
+        if (!result.detail) result.detail = err instanceof Error ? err.message : 'Product data unavailable';
       }
     }
     return result;
-  } catch (err) {
-    return { availability: 'error', price: null, detail: err instanceof Error ? err.message : 'Fetch failed' };
   }
 }
 
