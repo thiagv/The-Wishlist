@@ -129,26 +129,12 @@ export function CataloguePage() {
           ) : showSplit ? (
             <div className="catalog-split">
               <div className="catalog-group">
-                <div className="group-head">
-                  <div className="group-head-left">
-                    <span className="group-roman" aria-hidden="true">I</span>
-                    <div>
-                      <h3 className="group-title">Within reach</h3>
-                      <p className="group-sub">Ready for acquisition, by measure of your treasury.</p>
-                    </div>
-                  </div>
-                  <span className="group-count">{visibleAffordable.length}</span>
+                <div className="catalog-grid">
+                  {visibleAffordable.map((item, idx) => (
+                    <ProductCard key={item.id} item={item} balance={balance} index={idx + 1}
+                      onEdit={setEditing} onDelete={handleDelete} onToggleOwned={handleToggle} />
+                  ))}
                 </div>
-                {visibleAffordable.length === 0 ? (
-                  <p className="group-empty">Nothing here yet. Each deposit brings a piece closer.</p>
-                ) : (
-                  <div className="catalog-grid">
-                    {visibleAffordable.map((item, idx) => (
-                      <ProductCard key={item.id} item={item} balance={balance} index={idx + 1}
-                        onEdit={setEditing} onDelete={handleDelete} onToggleOwned={handleToggle} />
-                    ))}
-                  </div>
-                )}
               </div>
               <div className="catalog-group">
                 <div className="group-head">

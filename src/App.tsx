@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LedgerProvider } from './lib/ledger';
 import { Layout } from './components/Layout';
 import { CataloguePage } from './pages/CataloguePage';
@@ -8,7 +8,7 @@ import { AcquiredPage } from './pages/AcquiredPage';
 export default function App() {
   return (
     <LedgerProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<CataloguePage />} />
@@ -17,7 +17,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </LedgerProvider>
   );
 }
